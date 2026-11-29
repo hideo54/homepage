@@ -1,5 +1,10 @@
-# hideo54's homepage
+# websites
 
-## 概要
+Monorepo for hideo54's websites.
 
-https://hideo54.com のソース
+* [hideo54.com](https://hideo54.com)
+    * Main website for portfolio and tiny fun visualizations.
+* [blog.hideo54.com](https://blog.hideo54.com)
+    * Blog.
+* img.hideo54.com
+    * Proxy to Cloudflare R2.
