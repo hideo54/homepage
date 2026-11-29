@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      deployments: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -36,3 +37,15 @@ jobs:
           packageManager: pnpm
           workingDirectory: apps/blog
           command: preview delete --name ${{ steps.name.outputs.name }} --skip-confirmation
+      - name: Delete GitHub Deployments of the Previews
+        env:
+          BRANCH: ${{ github.event.ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X GET "repos/$GITHUB_REPOSITORY/deployments" -f ref="$BRANCH" -f per_page=100 --paginate \
+            --jq '.[] | select(.description == "Cloudflare Workers Preview") | .id' |
+          while read -r id; do
+            # Only inactive Deployments can be deleted.
+            gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=inactive > /dev/null
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/deployments/$id"
+          done
