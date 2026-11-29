@@ -1,0 +1,28 @@
+name: Clean up Previews
+on:
+  delete:
+jobs:
+  cleanup:
+    if: github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Delete Previews of the deleted branch
+        env:
+          BRANCH: ${{ github.event.ref }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          name=$(.github/scripts/preview-name.sh "$BRANCH")
+          for config in $(grep -l '"previews"' apps/*/wrangler.jsonc); do
+            # そのブランチで Preview を作っていない Worker もあるので、失敗しても続ける
+            pnpm exec wrangler preview delete --config "$config" --name "$name" --skip-confirmation || true
+          done

@@ -1,0 +1,53 @@
+name: Preview homepage
+on:
+  push:
+    branches-ignore:
+      - main
+      - 'dependabot/**'
+    paths:
+      - 'apps/homepage/**'
+      - 'packages/ui/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/homepage-preview.yml'
+concurrency:
+  group: homepage-preview-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: '${{ vars.GCP_PROJECT_ID }}'
+          workload_identity_provider: '${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}'
+          service_account: '${{ vars.GCP_SERVICE_ACCOUNT }}'
+      - run: pnpm --filter homepage build
+        env:
+          FOURSQUARE_ACCESS_TOKEN: '${{ secrets.FOURSQUARE_ACCESS_TOKEN }}'
+          SEGA_ID: '${{ secrets.SEGA_ID }}'
+          SEGA_PASSWORD: '${{ secrets.SEGA_PASSWORD }}'
+          DAM_ID: '${{ secrets.DAM_ID }}'
+          DAM_PASSWORD: '${{ secrets.DAM_PASSWORD }}'
+      - name: Upload Preview
+        working-directory: apps/homepage
+        env:
+          BRANCH: ${{ github.ref_name }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          name=$(../../.github/scripts/preview-name.sh "$BRANCH")
+          url=$(pnpm exec wrangler preview --name "$name" --json | jq -er '.preview.urls[0]')
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"

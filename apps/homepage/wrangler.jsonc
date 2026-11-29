@@ -7,6 +7,8 @@
     },
     "compatibility_date": "2025-08-28",
     "name": "hideo54-com",
+    "preview_urls": true,
+    "previews": {},
     "routes": [
         {
             "custom_domain": true,
