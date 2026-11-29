@@ -1,0 +1,47 @@
+name: Preview blog
+on:
+  push:
+    branches-ignore:
+      - main
+      - 'dependabot/**'
+    paths:
+      - 'apps/blog/**'
+      - 'packages/ui/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/blog-preview.yml'
+concurrency:
+  group: blog-preview-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.BLOG_ARCHIVES_TOKEN }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter blog build
+      - id: name
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: echo "name=$(.github/scripts/preview-name.sh "$BRANCH")" >> "$GITHUB_OUTPUT"
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          workingDirectory: apps/blog
+          command: preview --name ${{ steps.name.outputs.name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
