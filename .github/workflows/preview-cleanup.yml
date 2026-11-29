@@ -15,14 +15,24 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Delete Previews of the deleted branch
+      - id: name
         env:
           BRANCH: ${{ github.event.ref }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          name=$(.github/scripts/preview-name.sh "$BRANCH")
-          for config in $(grep -l '"previews"' apps/*/wrangler.jsonc); do
-            # そのブランチで Preview を作っていない Worker もあるので、失敗しても続ける
-            pnpm exec wrangler preview delete --config "$config" --name "$name" --skip-confirmation || true
-          done
+        run: echo "name=$(.github/scripts/preview-name.sh "$BRANCH")" >> "$GITHUB_OUTPUT"
+      # A branch may not have a Preview for every Worker, so a failed deletion should not fail the job.
+      - uses: cloudflare/wrangler-action@v4
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          workingDirectory: apps/homepage
+          command: preview delete --name ${{ steps.name.outputs.name }} --skip-confirmation
+      - uses: cloudflare/wrangler-action@v4
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          workingDirectory: apps/blog
+          command: preview delete --name ${{ steps.name.outputs.name }} --skip-confirmation
