@@ -295,8 +295,8 @@ importers:
         specifier: ^1.6.0
         version: 1.6.0
       airport-data-js:
-        specifier: 4.1.0
-        version: 4.1.0
+        specifier: 4.1.1
+        version: 4.1.1
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
@@ -2180,8 +2180,8 @@ packages:
     resolution: {integrity: sha512-kja8j7PjmncONqaTsB8fQ+wE2mSU2DJ9D4XKoJ5PFWIdRMa6SLSN1ff4mOr4jCbfRSsxR4keIiySJU0N9T5hIQ==}
     engines: {node: '>= 8.0.0'}
 
-  airport-data-js@4.1.0:
-    resolution: {integrity: sha512-78VuDC2pUO6G/NrFxM5us2HDVEJ3tNrK0YKM5chNVCmXNbpEkgFnHlqAVPY/uFh2sygVaeMs+ONQ0z3ocWWhzQ==}
+  airport-data-js@4.1.1:
+    resolution: {integrity: sha512-0/HA3dZivkXqIF+yCEALmtmlAl7YbP9orgyRsXxdIBUJzbW7R0qGBi57jHICBmiNSB1GyEk1KcWfW/IrnjFokA==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
   ansi-regex@5.0.1:
@@ -3849,9 +3849,6 @@ packages:
   p-map@7.1.1:
     resolution: {integrity: sha512-6Lh3jQPLthYujSrlw6ccWXBGZTkoTCz27Hd92g79LH/kjAbgoEu0t442cCCNbegPSJsA0lwDX8z0bcKtkpA32g==}
     engines: {node: '>=18'}
-
-  pako@3.0.3:
-    resolution: {integrity: sha512-tmrebBBYI5FOw8QICGwJNqE8fotC8R+gwcxOvoFNv+GKehOI6Lc6YBolNcQNnC4v96l1wt7rh102ifD4kVeZAQ==}
 
   parenthesis@3.1.8:
     resolution: {integrity: sha512-KF/U8tk54BgQewkJPvB4s/US3VQY68BRDpH638+7O/n58TpnwiwnOtGIOsT2/i+M78s61BBpeC83STB88d8sqw==}
@@ -7166,9 +7163,7 @@ snapshots:
     dependencies:
       humanize-ms: 1.2.1
 
-  airport-data-js@4.1.0:
-    dependencies:
-      pako: 3.0.3
+  airport-data-js@4.1.1: {}
 
   ansi-regex@5.0.1:
     optional: true
@@ -9224,8 +9219,6 @@ snapshots:
     optional: true
 
   p-map@7.1.1: {}
-
-  pako@3.0.3: {}
 
   parenthesis@3.1.8: {}
 
